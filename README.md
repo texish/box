@@ -102,7 +102,7 @@ A footnote stands at the foot of the page that its piece of the box is on, and t
 
 ## Settings and styles
 
-[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/reference/../styling.md) explains the names.
+[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/styling.md) explains the names.
 
 | Name | What it is | Default |
 |---|---|---|
