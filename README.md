@@ -6,6 +6,12 @@
 \use{box}
 ```
 
+It comes with texish. A project with a manifest names it, with the version that it is set with:
+
+```sh
+texish add box
+```
+
 ## A small example
 
 ```texish
@@ -96,7 +102,7 @@ A footnote stands at the foot of the page that its piece of the box is on, and t
 
 ## Settings and styles
 
-[Styling](../../styling.md) explains the names.
+[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/reference/../styling.md) explains the names.
 
 | Name | What it is | Default |
 |---|---|---|
@@ -146,5 +152,5 @@ boxframe is all, left or none, not 'top' (line 1, column 1):
 
 ## What it does not do
 
-- A box is as wide as the text it stands in. For a narrower one put it into a [`minipage`](document.md#a-minipage).
+- A box is as wide as the text it stands in. For a narrower one put it into a [`minipage`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md#a-minipage).
 - A box does not float. Put it into a `figure` for that.

@@ -1,10 +1,18 @@
-module tests.packages.box
+module box
 
 // The `box` package: a frame around text, which is cut at the foot of a page and goes on at the head of the next.
-import tests.engine.assertNear
-import tests.packages.text.{assertHas, assertInOrder, assertLacks, failing, once, unfinished}
-import tests.typeset.Run
 import texish.lang.Value
+
+import texish.testing.{
+  assertHas,
+  assertLacks,
+  assertListedInOrder as assertInOrder,
+  assertNear,
+  failing,
+  once,
+  Run,
+  unfinished,
+}
 
 @test("material kept between two commands is a vertical box as wide as the measure")
 keptAtMeasure()

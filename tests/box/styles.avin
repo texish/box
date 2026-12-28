@@ -1,13 +1,17 @@
-module tests.packages.box
+module box
 
 // How a box looks: each style and layout alone, with the rest left as it was.
-import tests.engine.assertNear
-
-import tests.packages.text.{
-  assertHas, assertInOrder, ChosenFonts, once, runWith, runsWithin, styleOf
+import texish.testing.{
+  assertHas,
+  assertListedInOrder as assertInOrder,
+  assertNear,
+  ChosenFonts,
+  once,
+  Run,
+  runsIn as runsWithin,
+  runWith,
+  styleOf,
 }
-
-import tests.typeset.Run
 
 private val sample = raw"""
   Before

@@ -1,11 +1,9 @@
-module tests.packages.box
+module box
 
 // What the tests of the box package look for on a page. A box is cut into pieces, one on each page it reaches, and
 // a piece is one line of the page: the first line in it is of no width and that has the picture of the frame in it.
-import tests.engine.{inside, isLine}
-import tests.packages.text.{once, runsWithin}
-import tests.typeset.Run
 import texish.layout.{Box, Content}
+import texish.testing.{inside, isLine, once, Run, runsIn as runsWithin}
 
 private isPiece(box: Box) -> bool =
   isLine(box) and inside(box).find(isLine).exists(lead ->

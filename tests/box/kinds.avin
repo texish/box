@@ -1,8 +1,16 @@
-module tests.packages.box
+module box
 
 // Kinds of box with numbers of their own: each box has a label that can be referred to, and a line in the list of
 // its kind.
-import tests.packages.text.{assertHas, assertInOrder, failing, listOf, once, settled, sheetTexts}
+import texish.testing.{
+  assertHas,
+  assertListedInOrder as assertInOrder,
+  failing,
+  listOf,
+  once,
+  settled,
+  sheetTexts,
+}
 
 private val biography =
   "\\newboxkind list:bio within:chapter {biography}{Biography}{\\set boxfill {#f6f1e7}}\n"

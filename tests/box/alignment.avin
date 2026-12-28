@@ -1,9 +1,7 @@
-module tests.packages.box
+module box
 
 // What a package draws between paragraphs is placed as a line of its width would be.
-import tests.engine.assertNear
-import tests.layout.Op
-import tests.packages.text.once
+import texish.testing.{assertNear, once, Op}
 
 // How far in the first picture of a document is drawn.
 private pictureAt(body: string) -> real =
