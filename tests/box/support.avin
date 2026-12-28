@@ -3,7 +3,9 @@ module box
 // What the tests of the box package look for on a page. A box is cut into pieces, one on each page it reaches, and
 // a piece is one line of the page: the first line in it is of no width and that has the picture of the frame in it.
 import texish.layout.{Box, Content}
-import texish.testing.{inside, isLine, once, Run, runsIn as runsWithin}
+export texish.testing.{boxed}
+
+import texish.testing.{inside, isLine, Run, runsIn as runsWithin}
 
 private isPiece(box: Box) -> bool =
   isLine(box) and inside(box).find(isLine).exists(lead ->
@@ -30,6 +32,3 @@ paragraphs(n: int) -> string =
 
 // One paragraph of twice as many lines.
 val longParagraph: string = sentences + sentences
-
-// Reads a document that uses the package `box` to its end.
-boxed(source: string) -> Run = once("\\use{document}\\use{box}" + source)
