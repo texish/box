@@ -42,16 +42,18 @@ shortBox()
 @test("a box too short to be cut moves whole to the next page")
 shortBoxMoves()
   // some 40pt are left on the page: less than the least piece of text would go there, and the box fits on a page
-  val run = boxed("\\vsize 200pt\n\n\\hbox{Text.}\\vskip 150pt\n\n\\begin{framed}\n"
+  val run = boxed("\\vsize 200pt\n\n\\hbox{Text.}\\vspace{150pt}\n\n\\begin{framed}\n"
     + longParagraph
     + "\n\\end{framed}\n\n")
   assertEq(piecesByPage(run).map(_.length), [0, 1])
 
 @test("a long box is cut to fill its pages, with the title on the first piece")
 longBox()
-  val run = boxed("\\vsize 200pt\n\nBefore the box.\n\n\\begin{framed} settings:{\\set boxfill {#eeeeee}} [Long]\n"
-    + paragraphs(8)
-    + "\n\\end{framed}\n\nAfter.\n\n")
+  val run = boxed(
+    "\\vsize 200pt\n\nBefore the box.\n\n\\begin{framed}[Long, settings=\\set boxfill {#eeeeee}]\n"
+      + paragraphs(8)
+      + "\n\\end{framed}\n\nAfter.\n\n"
+  )
   val byPage = piecesByPage(run)
   val all = byPage.flatten
   assert(all.length > 2)
@@ -70,7 +72,7 @@ longBox()
 private itemsByPiece(n: int, settings: string = "") -> Vector[int] =
   piecesOf(boxed(
     "\\vsize 200pt\\set boxminpiece {0pt}\n\nBefore.\n\n"
-      + s"\\begin{framed} settings:{$settings}\nIntro.\n${itemList(n)}\n\\end{framed}\n\nAfter.\n\n"
+      + s"\\begin{framed}[settings=$settings]\nIntro.\n${itemList(n)}\n\\end{framed}\n\nAfter.\n\n"
   )).map(piece -> textOf(piece).count("Item"))
 
 private itemList(n: int) -> string =
@@ -99,24 +101,24 @@ leastLines()
 @test("a box to be kept whole moves to the next page when it fits there")
 keptWhole()
   val n = stranding()
-  assertEq(itemsByPiece(n, raw"\set boxkeep {on}"), [n])
+  assertEq(itemsByPiece(n, raw"\set boxkeep {true}"), [n])
 
 @test("the settings of a kind are those of each box of the kind")
 kindSettings()
-  val run = boxed("\\vsize 200pt\\set boxminpiece {0pt}\n\\newboxkind list:rules {rule}{Rule}{\\set boxkeep {on}}\n\nBefore.\n\n"
+  val run = boxed("\\vsize 200pt\\set boxminpiece {0pt}\n\\newboxkind[list=rules]{rule}{Rule}{\\set boxkeep {true}}\n\nBefore.\n\n"
     + s"\\begin{rule}[One]\n${itemList(stranding())}\n\\end{rule}\n\n")
   assertEq(piecesByPage(run).map(_.length), [0, 1])
 
 // The page of the heading, and that of the first piece of the box below it, `skip` from the top of a page.
 private headingAndBox(skip: int, body: string, settings: string = "") -> (int, int)
-  val run = boxed(s"\\vsize 250pt\n\n\\hbox{Text.}\n\n\\vskip ${skip}pt\n\n\\section{HEADING}\n"
-    + s"\\begin{framed} settings:{$settings}\n$body\n\\end{framed}\n\n")
+  val run = boxed(s"\\vsize 250pt\n\n\\hbox{Text.}\n\n\\vspace{${skip}pt}\n\n\\section{HEADING}\n"
+    + s"\\begin{framed}[settings=$settings]\n$body\n\\end{framed}\n\n")
   val heading = run.pages.indexWhere(page -> textOf(page.box) contains "HEADING")
   (heading, piecesByPage(run).indexWhere(_.nonEmpty))
 
 @test("a heading goes to the next page with the box below it")
 headingWithBox()
-  for settings in ["", "\\set boxkeep {on}"]
+  for settings in ["", "\\set boxkeep {true}"]
     val found = (0..190).by(10).map(skip -> headingAndBox(skip, longParagraph, settings))
     for (heading, box) in found do assertEq(heading, box)
     assertEq(found.map(_.0).distinct.sorted, [0, 1])
@@ -124,21 +126,21 @@ headingWithBox()
 @test("a listing goes to the next page with the box it is held to")
 listingWithBox()
   for skip in (100..190).by(10)
-    val run = boxed(s"\\vsize 250pt\n\\hbox{Text.}\n\n\\vskip ${skip}pt\n\n\\begin{code}\nLISTING\n\\end{code}\n"
-      + s"\\addpenalty{10000}\n\\begin{framed} settings:{\\set boxkeep {on}}\n$longParagraph\n\\end{framed}\n\n")
+    val run = boxed(s"\\vsize 250pt\n\\hbox{Text.}\n\n\\vspace{${skip}pt}\n\n\\begin{code}\nLISTING\n\\end{code}\n"
+      + s"\\addpenalty{10000}\n\\begin{framed}[settings=\\set boxkeep {true}]\n$longParagraph\n\\end{framed}\n\n")
     val listing = run.pages.indexWhere(page -> textOf(page.box) contains "LISTING")
     assertEq(piecesByPage(run).indexWhere(_.nonEmpty), listing)
 
 @test("a box that fits a page only without its heading is cut below it, and one that cannot be cut goes on alone")
 headingAndFullPage()
-  val run = boxed("\\vsize 250pt\n\\hbox{Text.}\n\n\\vskip 100pt\n\n\\section{HEADING}\n"
-    + "\\begin{framed} settings:{\\set boxkeep {on}}\n\\vbox to:225pt{\\hbox{TALL}\\vss}\n\\end{framed}\n\n")
+  val run = boxed("\\vsize 250pt\n\\hbox{Text.}\n\n\\vspace{100pt}\n\n\\section{HEADING}\n"
+    + "\\begin{framed}[settings=\\set boxkeep {true}]\n\\vbox[to=225pt]{\\hbox{TALL}\\vss}\n\\end{framed}\n\n")
   assert(run.pages.forall(page -> page.box.height <= 250.000001))
   assertEq(piecesOf(run).length, 1)
 
 @test("a box higher than a page is cut though it is to be kept whole")
 keptTooHigh()
-  val found = itemsByPiece(40, raw"\set boxkeep {on}")
+  val found = itemsByPiece(40, raw"\set boxkeep {true}")
   assert(found.length > 1)
   assertEq(found.sum, 40)
 
@@ -157,8 +159,8 @@ codeInBox()
 // Where the first word that begins with each of `marks` is drawn, in a book whose paragraphs in a box have an
 // indent of 15pt and no space between them.
 private placesOf(box: string, marks: Vector[string]) -> Vector[real]
-  val run = once("\\use{book}\\use{box}\\def boxstyle {\\set parindent {15pt}\\set parskip {0pt}}\n"
-    + "\\newboxkind list:asides within:chapter {aside}{Aside}{}\n\\mainmatter\n\\chapter{One}\n"
+  val run = once("\\usepackage{book}\\usepackage{box}\\renewcommand{\\boxstyle}{\\set parindent {15pt}\\set parskip {0pt}}\n"
+    + "\\newboxkind[list=asides, within=chapter]{aside}{Aside}{}\n\\mainmatter\n\\chapter{One}\n"
     + s"Before the box.\n\nAn indented paragraph before it.\n\n$box\n\nAfter.\n\n")
   val drawn = run.drawn.flatMap(_.texts)
   marks.map(mark -> drawn.find(_.0.startsWith(mark)) match
@@ -242,7 +244,7 @@ indentAfterFrame()
 )
 boxInList()
   val run = once(raw"""
-    \use{document}\use{box}\noindent Before
+    \usepackage{document}\usepackage{box}\noindent Before
     \begin{itemize}
     \item Item
     \begin{framed}Inside
@@ -269,13 +271,16 @@ boxInList()
 badSettings()
   for (setting, message) in [
     (raw"\set boxframe {top}", "boxframe is all, left or none, not 'top'"),
-    (raw"\set boxkeep {1}", "boxkeep is on or off, not '1'"),
+    (raw"\set boxkeep {1}", "boxkeep is true or false, not '1'"),
     (
       raw"\set hsize {10pt}",
       "a box has no room for its text: 10pt between the margins, and the rules and boxpad take 13.2pt",
     ),
   ]
-    assertEq(failing(s"\\use{document}\\use{box}$setting\\begin{framed}x\\end{framed}").0, message)
+    assertEq(
+      failing(s"\\usepackage{document}\\usepackage{box}$setting\\begin{framed}x\\end{framed}").0,
+      message,
+    )
 
 @test("text straight after a box goes on flush, and a paragraph after it has its indent")
 textAfterBox()
@@ -290,7 +295,7 @@ private val noted = raw"\footnote{A note in a box.}"
 
 // A box of `n` lines with a note at the line `at`, below `skip` on a page of 250.
 private notedBox(skip: int, n: int, at: int, settings: string = "") -> Run =
-  boxed(s"\\set raggedbottom {1}\\vsize 250pt\n\\hbox{Text.}\n\n\\vskip ${skip}pt\n\n\\begin{framed} settings:{$settings}\n"
+  boxed(s"\\raggedbottom\\vsize 250pt\n\\hbox{Text.}\n\n\\vspace{${skip}pt}\n\n\\begin{framed}[settings=$settings]\n"
     + (1..n).map(i -> s"\\hbox{W$i${if i == at then noted else ""}}").mkString("\n")
     + "\n\\end{framed}\n\nAfter.\n\n")
 
@@ -316,7 +321,7 @@ noteTooMany()
   val lengths = (0..120).by(4).map(skip -> piecesByPage(notedBox(skip, 12, 2)).map(_.length))
   assert(lengths contains [1, 1])
   for skip in (0..120).by(4)
-    assertEq(piecesOf(notedBox(skip, 12, 2, raw"\set boxkeep {on}")).length, 1)
+    assertEq(piecesOf(notedBox(skip, 12, 2, raw"\set boxkeep {true}")).length, 1)
 
 @test(
   "\\noteroom is what the notes of a box take on this page, and \\noteheight on one of their own"
@@ -344,14 +349,14 @@ keptWithListing()
       skip: int,
       n: int,
       box: int,
-      settings: string = "\\set boxkeep {on}",
+      settings: string = "\\set boxkeep {true}",
       high: int = 250,
   ) -> Run =
-    boxed(s"\\set raggedbottom {1}\\set codeminlines {3}\\vsize ${high}pt\n\\hbox{Text.}\n\n\\vskip ${skip}pt\n\n\\keeptogether{\n"
+    boxed(s"\\raggedbottom\\set codeminlines {3}\\vsize ${high}pt\n\\hbox{Text.}\n\n\\vspace{${skip}pt}\n\n\\keeptogether{\n"
       + "\\scantokens{\\cat{\\cat{\\chr{92}}{begin\\chr{123}code\\chr{125}}}{\\cat{"
       + (1..n).map(i -> s"LIST$i\n").mkString("")
       + "}{\\cat{\\chr{92}}{end\\chr{123}code\\chr{125}}}}}\n"
-      + s"\\addpenalty{10000}\\begin{framed} settings:{$settings}\n"
+      + s"\\addpenalty{10000}\\begin{framed}[settings=$settings]\n"
       + (1..box).map(i -> s"\\hbox{W$i}").mkString("\n")
       + "\n\\end{framed}}\n\n")
   for skip in (0..200).by(20)

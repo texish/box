@@ -13,9 +13,9 @@ import texish.testing.{
 }
 
 private val biography =
-  "\\newboxkind list:bio within:chapter {biography}{Biography}{\\set boxfill {#f6f1e7}}\n"
+  "\\newboxkind[list=bio, within=chapter]{biography}{Biography}{\\set boxfill {#f6f1e7}}\n"
 
-private val lives = "\\use{book}\\use{box}" + biography + raw"""
+private val lives = "\\usepackage{book}\\usepackage{box}" + biography + raw"""
   \mainmatter\chapter{One}
 
   \begin{biography}[Euclid]
@@ -65,7 +65,7 @@ referredTo() = assertHas(sheetTexts(settled(lives)).mkString(""), "SeeBiography2
 
 @test("in a chapter with no number the number of a box is a plain one")
 numberedOutsideChapters()
-  val run = once("\\use{book}\\use{box}" + biography + raw"""
+  val run = once("\\usepackage{book}\\usepackage{box}" + biography + raw"""
     \frontmatter\chapter{Preface}
 
     \begin{biography}[Knuth]
@@ -102,8 +102,8 @@ numberedOutsideChapters()
 @test("a kind is numbered through the document, or in its sections, and needs no title")
 otherNumbers()
   val run = boxed(raw"""
-    \newboxkind list:notes {note}{Note}{}
-    \newboxkind list:rules within:section {rule}{Rule}{}
+    \newboxkind[list=notes]{note}{Note}{}
+    \newboxkind[list=rules, within=section]{rule}{Rule}{}
     \section{One}
     \begin{note}
     A.
@@ -127,7 +127,7 @@ unnumbered()
     \newcounter{figures}
     \newboxkind*{tip}{Tip}{\set boxframe {left}}
     \newboxkind*{aside}{}{}
-    \def tipstyle {\itshape}
+    \newcommand{\tipstyle}{\itshape}
     \begin{tip}
     A.
     \end{tip}
@@ -152,7 +152,7 @@ kindOptions()
     \begin{note}
     A.
     \end{note}
-    \begin{note} settings:{\set boxpad {26pt}} [Wide]
+    \begin{note}[Wide, settings={\set boxpad {26pt}}]
     B.
     \end{note}
     """)
@@ -163,11 +163,11 @@ kindOptions()
 @test("what \\newboxkind cannot do is said")
 badKinds()
   for (source, message) in [
-    (" within:nosuch {a}{A}{}", raw"\newboxkind: within: there is no counter 'nosuch'"),
-    ("* within:section {a}{A}{}", raw"\newboxkind*: a box without a number takes no within:"),
+    ("[within=nosuch]{a}{A}{}", raw"\newboxkind: there is no counter 'nosuch'"),
+    ("*[within=section]{a}{A}{}", raw"\newboxkind*: a box without a number takes no within="),
     (
       "{a}{A}{as}[section]{}",
-      raw"\newboxkind: [section] is written as an option, before the braces: \newboxkind within:section {…}{…}{…}",
+      raw"\newboxkind: [section] is written as an option, before the braces: \newboxkind[within=section]{…}{…}{…}",
     ),
   ]
-    assertEq(failing(raw"\use{document}\use{box}\newboxkind" + source).0, message)
+    assertEq(failing(raw"\usepackage{document}\usepackage{box}\newboxkind" + source).0, message)

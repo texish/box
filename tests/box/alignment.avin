@@ -5,7 +5,7 @@ import texish.testing.{assertNear, once, Op}
 
 // How far in the first picture of a document is drawn.
 private pictureAt(body: string) -> real =
-  once("\\use{document}\n\\use{railroad}\nBefore.\n\n" + body + "\n").drawn.flatMap(_.ops).flatMap(match
+  once("\\usepackage{document}\n\\usepackage{railroad}\nBefore.\n\n" + body + "\n").drawn.flatMap(_.ops).flatMap(match
     Op.Transformed(matrix) -> Some(matrix.dx)
     _ -> None
   ).headOption match
@@ -21,7 +21,7 @@ railroadCentred()
 
 @test("a frame stands in the measure whichever way the text in it or around it runs, and however lines are set")
 framesInMeasure()
-  frameAt(body: string) -> real = pictureAt(s"\\use{box}$body")
+  frameAt(body: string) -> real = pictureAt(s"\\usepackage{box}$body")
   val usual = frameAt("\\begin{framed}b\\end{framed}")
   for body in [
     "\\begin{framed}\\rtl b\\end{framed}",
@@ -32,6 +32,6 @@ framesInMeasure()
     "\\begin{flushright}\\begin{framed}b\\end{framed}\\end{flushright}",
     "\\begin{framed}[Title]\\rtl b\\end{framed}",
     "\\begin{framed}\\begin{quote}\\rtl b\\end{quote}\\rtl c\\end{framed}",
-    "\\begin{framed} settings:{\\set boxframe {left}}\\rtl b\\end{framed}",
+    "\\begin{framed}[settings=\\set boxframe {left}]\\rtl b\\end{framed}",
   ]
     assertNear(frameAt(body), usual, 0.01)
