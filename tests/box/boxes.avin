@@ -16,9 +16,9 @@ import texish.testing.{
 
 @test("material kept between two commands is a vertical box as wide as the measure")
 keptAtMeasure()
-  val run = unfinished(raw"{\hsize 100pt \beginvbox b "
+  val run = unfinished(raw"{\hsize 100pt \beginvbox other "
     + longParagraph
-    + raw"\endvbox \global\set w {\wd b}\global\set h {\ht b}}")
+    + raw"\endvbox \global\set w {\wd other}\global\set h {\ht other}}")
   assertEq(run.value("w"), Value.Dimen(100.0))
   // several lines at this measure
   assert(run.value("h").asPoints.get > 40.0)
