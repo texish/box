@@ -35,3 +35,36 @@ framesInMeasure()
     "\\begin{framed}[settings=\\set boxframe {left}]\\rtl b\\end{framed}",
   ]
     assertNear(frameAt(body), usual, 0.01)
+
+@test("a mark hangs beside a box's text only where the padding has room for it, or where nothing is drawn")
+marksInBox()
+  placed(protrusion: bool, looks: string, title: bool) -> real =
+    val (name, body) =
+      if title then ("\\raggedleft word,", "x") else ("", "\\raggedleft word,\\par")
+    val run = once(
+      s"\\usepackage{document}\\usepackage{box}\\microtypesetup{protrusion=$protrusion}\n"
+        + s"\\begin{framed}[$name, settings={$looks}]$body\\end{framed}\n"
+    )
+    run.wordsOn(0).find(_.text contains "word") match
+      Some(word) -> word.x
+      None -> fail("the word is not set")
+  // how far the comma goes out
+  out(looks: string, title: bool = false) -> real =
+    placed(true, looks, title) - placed(false, looks, title)
+  val bare = raw"\set boxframe {none}"
+  assert(out(bare) > 2.0)
+  for looks in ["", raw"\set boxframe {left}", bare + raw"\set boxfill {#eeeeee}"]
+    assertNear(out(looks), 0.0, 0.001)
+    assertNear(out(looks, title = true), 0.0, 0.001)
+    // with wide padding there is room
+    assertNear(out(looks + raw"\set boxpad {24pt}"), out(bare), 0.001)
+
+@test("text after a box has the room beside it that it had before")
+roomAfterBox()
+  after(protrusion: bool) -> real =
+    val run = once(
+      s"\\usepackage{document}\\usepackage{box}\\microtypesetup{protrusion=$protrusion}\n"
+        + raw"\begin{framed}x\end{framed}\raggedleft word,\par"
+    )
+    run.wordsOn(0).find(_.text contains "word").map(_.x).getOrElse(fail("the word is not set"))
+  assert(after(true) - after(false) > 2.0)

@@ -205,7 +205,11 @@ edgesOfFrame()
   assertNear(height("\\begin{align*}x\\end{align*}"), line + 2.0, 0.01)
   assertNear(height("\\begin{center}x\\end{center}"), line, 0.01)
   assertNear(height("\\begin{itemize}\\item x\\end{itemize}"), line, 0.01)
-  assertNear(height("x\n$$x$$"), height("$$x$$\nx"), 0.01)
+  // the usual spaces above and below a formula are the same, between lines as high and deep as a strut, and the short
+  // ones are 0 and 6
+  val aligned = "\\begin{align*}x\\end{align*}"
+  assertNear(height(s"\\strut x\n$aligned"), height(s"$aligned\n\\strut x"), 0.01)
+  assertNear(height("x\n$$x$$") + 6.0, height("$$x$$\nx"), 0.01)
   // a frame that ends in a frame has its padding under it, and the rules and padding of that
   assertNear(height("\\begin{framed}x\\end{framed}"), line + 2.0 * 6.6, 0.01)
 
@@ -218,7 +222,9 @@ edgesOfMinipage()
       )
       run.value("high").number.get + run.value("deep").number.get
     assertNear(height("$$x$$"), height("x"), 0.01)
-    assertNear(height("x $$x$$"), height("$$x$$ x"), 0.01)
+    val aligned = "\\begin{align*}x\\end{align*}"
+    assertNear(height(s"\\strut x $aligned"), height(s"$aligned \\strut x"), 0.01)
+    assertNear(height("x $$x$$") + 6.0, height("$$x$$ x"), 0.01)
 
 @test("two boxes in a row are as far apart as one of them asks")
 boxesInARow()

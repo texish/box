@@ -110,7 +110,7 @@ A footnote stands at the foot of the page that its piece of the box is on, and t
 | `boxframe` | `all`, a rule on every side; `left`, a bar at the side; or `none` | `all` |
 | `boxrule` | the thickness of the rule or the bar | 0.6pt |
 | `boxrulecolor` | its color; `auto` is that of the text | `auto` |
-| `boxpad` | the room between the frame and the text | 6pt |
+| `boxpad` | the room between the frame and the text. Marks at the ends of lines hang in it where it is as wide as the type is large, and in a box without frame and fill as in the text around it | 6pt |
 | `boxradius` | the radius of the corners | 0pt |
 | `boxtitlefill` | a color for the title's bar, or `none` | `none` |
 | `boxabove`, `boxbelow` | the space around the box | 8pt |

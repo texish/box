@@ -138,6 +138,9 @@
 // stands before it inside the box for an indent to set it off from — while later ones have the indent. The body
 // opens with \noindent\par, the empty paragraph a heading ends with, so the flush start holds across a blank line.
 //
+// A frame or a ground stands boxpad beside the text, so a mark at the end of a line has no more room than that to hang in. A box
+// without either has the room of the text around it.
+//
 // The frame stands between the margins of the text around it, those of a list or a quotation, and the text in it has none
 // but the frame's: a list in it begins as one outside lists does. Where lines are centred \leftskip and \rightskip only stretch, and they stay.
 \newcommand{\beginbox}[name, num, title]{
@@ -164,6 +167,7 @@
   \fi
   \set hsize = {boxouter - boxleftrule - boxrightrule - 2 * boxpad}
   \if {hsize <= 0pt}\boxNarrow\fi
+  \if {boxframe != "none" or boxfill != "none"}\set protrusionroom {\boxpad}\fi
   \keep\set boxtitleht {0pt}
   \keep\set boxtitled {0}
   \boxGiven{\name\title}{\keep\set boxtitled {1}}
