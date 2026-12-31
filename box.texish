@@ -255,8 +255,8 @@
       \makeroom{\boxneed}
       \boxPieces
     \else
-      // \vsplit takes the latest break that fits, but with none that fits (the body opens with something that may not
-      // be cut — a picture, a listing kept whole) it takes a later one, and the piece would run past the page. Then,
+      // \vsplit takes the latest break that fits, and with none that fits (the body opens with something that may not
+      // be cut — a picture, a listing kept whole) the first one, and the piece would run past the page. Then,
       // unless the page is empty, the body is put back and the box starts on the next page instead.
       \setbox boxsaved \copy boxbody
       \setbox boxpiece \vsplit boxbody[to={\boxtake}, minlines={\boxminlines}, room={\boxbodyroom}]
